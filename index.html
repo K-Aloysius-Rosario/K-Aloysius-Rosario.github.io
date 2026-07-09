@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aloysius Rosario — Systems &amp; 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0d0f;
+    --bg-panel: #12171a;
+    --bg-panel-raised: #171d21;
+    --line: #263036;
+    --line-bright: #3a4850;
+    --teal: #7fe6c4;
+    --teal-dim: #4d8a76;
+    --rust: #c67a45;
+    --rust-dim: #7d5636;
+    --text: #e7edf0;
+    --text-dim: #8fa0a8;
+    --text-faint: #52646c;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* faint blueprint grid */
+  .grid-bg{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-image:
+      linear-gradient(rgba(127,230,196,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(127,230,196,0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  .scanline{
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.012) 0px,
+      rgba(255,255,255,0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  .mono{ font-family: 'JetBrains Mono', monospace; }
+
+  a{ color: inherit; text-decoration: none; }
+
+  ::selection{ background: var(--teal); color: #0a0d0f; }
+
+  /* ---------- layout shell ---------- */
+  .wrap{
+    position: relative;
+    z-index: 2;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  header.nav{
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(10,13,15,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  header.nav .wrap{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    height: 64px;
+  }
+  .brand{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .brand .dot{
+    width:8px;height:8px;border-radius:50%;
+    background: var(--teal);
+    box-shadow: 0 0 8px var(--teal);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity:1; }
+    50%{ opacity: 0.35; }
+  }
+  nav.links{ display:flex; gap: 28px; }
+  nav.links a{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    transition: color 0.2s;
+  }
+  nav.links a:hover{ color: var(--teal); }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding: 110px 0 90px;
+    position: relative;
+  }
+  .hero-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--teal);
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .hero-tag::before{
+    content:'';
+    width: 28px; height:1px;
+    background: var(--teal);
+  }
+  h1.hero-title{
+    font-family:'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: clamp(40px, 6.4vw, 78px);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    max-width: 920px;
+  }
+  h1.hero-title .accent{ color: var(--teal); }
+  .hero-sub{
+    margin-top: 26px;
+    max-width: 620px;
+    font-size: 17px;
+    color: var(--text-dim);
+  }
+  .hero-meta{
+    margin-top: 48px;
+    display:flex;
+    flex-wrap: wrap;
+    gap: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-meta .cell{
+    padding: 16px 28px 16px 0;
+    margin-right: 28px;
+    border-right: 1px solid var(--line);
+  }
+  .hero-meta .cell:last-child{ border-right: none; }
+  .hero-meta .label{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 6px;
+  }
+  .hero-meta .val{ font-size: 14px; color: var(--text); }
+
+  /* ---------- section shell ---------- */
+  section{ padding: 90px 0; position: relative; }
+  .sec-head{
+    display:flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  .sec-num{
+    font-family:'JetBrains Mono', monospace;
+    color: var(--teal-dim);
+    font-size: 13px;
+  }
+  .sec-title{
+    font-family:'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+  }
+  .sec-line{
+    flex:1;
+    height:1px;
+    background: var(--line);
+  }
+
+  /* ---------- about ---------- */
+  .about-grid{
+    display:grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 60px;
+  }
+  .about-grid p{ color: var(--text-dim); margin-bottom: 18px; font-size: 15.5px; }
+  .about-grid p strong{ color: var(--text); font-weight: 600; }
+
+  .stack-panel{
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    padding: 24px;
+  }
+  .stack-panel .ph{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .stack-row{
+    display:flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 13.5px;
+  }
+  .stack-row:last-child{ border-bottom: none; }
+  .stack-row .k{ color: var(--text-dim); }
+  .stack-row .v{ font-family:'JetBrains Mono', monospace; color: var(--teal); font-size: 12.5px; }
+
+  /* ---------- builds / projects ---------- */
+  .build{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--line);
+    background: var(--bg-panel);
+    margin-bottom: 40px;
+  }
+  .build:nth-child(even) .build-media{ order: 2; }
+  .build-media{
+    position: relative;
+    background: #0d1114;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 30px;
+    border-right: 1px solid var(--line);
+    min-height: 320px;
+  }
+  .build:nth-child(even) .build-media{ border-right:none; border-left: 1px solid var(--line); }
+  .build-media img{
+    width: 100%;
+    height: auto;
+    display:block;
+    filter: saturate(1.05) contrast(1.03);
+  }
+  .corner{
+    position:absolute;
+    width: 18px; height: 18px;
+    border: 2px solid var(--teal-dim);
+    opacity: 0.7;
+  }
+  .corner.tl{ top:12px; left:12px; border-right:none; border-bottom:none; }
+  .corner.tr{ top:12px; right:12px; border-left:none; border-bottom:none; }
+  .corner.bl{ bottom:12px; left:12px; border-right:none; border-top:none; }
+  .corner.br{ bottom:12px; right:12px; border-left:none; border-top:none; }
+
+  .build-body{
+    padding: 34px 36px;
+    display:flex;
+    flex-direction: column;
+  }
+  .build-index{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--rust);
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+  .build-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .build-desc{
+    color: var(--text-dim);
+    font-size: 14.5px;
+    margin-bottom: 22px;
+  }
+  .spec-list{
+    display:flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+  }
+  .spec-list .row{
+    display:flex;
+    gap: 12px;
+    font-size: 12.5px;
+    align-items: baseline;
+  }
+  .spec-list .row::before{
+    content:'—';
+    color: var(--teal-dim);
+  }
+  .spec-list .k{
+    font-family:'JetBrains Mono', monospace;
+    color: var(--text-faint);
+    min-width: 108px;
+    flex-shrink:0;
+  }
+  .spec-list .v{ color: var(--text); }
+
+  /* ---------- skills grid ---------- */
+  .skill-grid{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .skill-cell{
+    background: var(--bg-panel);
+    padding: 22px 20px;
+  }
+  .skill-cell .n{
+    font-family:'JetBrains Mono', monospace;
+    color: var(--teal);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .skill-cell .t{ font-size: 14px; color: var(--text); margin-bottom: 4px; }
+  .skill-cell .d{ font-size: 12px; color: var(--text-faint); }
+
+  /* ---------- contact ---------- */
+  .contact-panel{
+    border: 1px solid var(--line);
+    background: var(--bg-panel);
+    padding: 56px;
+    display:grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 40px;
+    align-items:center;
+  }
+  .contact-panel h3{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+  .contact-panel p{ color: var(--text-dim); font-size: 15px; max-width: 440px; }
+  .contact-links{ display:flex; flex-direction:column; gap: 14px; }
+  .contact-links a{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    display:flex;
+    justify-content: space-between;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .contact-links a:hover{ border-color: var(--teal); color: var(--teal); }
+  .contact-links a span.arrow{ color: var(--teal-dim); }
+
+  footer{
+    padding: 30px 0 50px;
+    text-align:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-faint);
+    letter-spacing: 0.06em;
+  }
+
+  @media (max-width: 860px){
+    nav.links{ display:none; }
+    .about-grid{ grid-template-columns: 1fr; }
+    .build{ grid-template-columns: 1fr; }
+    .build:nth-child(even) .build-media{ order: initial; border-left:none; border-right:none; border-bottom: 1px solid var(--line); }
+    .build-media{ border-right:none; border-bottom: 1px solid var(--line); }
+    .skill-grid{ grid-template-columns: repeat(2, 1fr); }
+    .contact-panel{ grid-template-columns: 1fr; padding: 32px; }
+    .hero{ padding: 80px 0 60px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .brand .dot{ animation: none; }
+    html{ scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span>A.ROSARIO</div>
+    <nav class="links">
+      <a href="#about">About</a>
+      <a href="#builds">Builds</a>
+      <a href="#stack">Stack</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="hero-tag">Indie Developer / 3D Artist</div>
+    <h1 class="hero-title">Aloysius Rosario<br><span class="accent">builds systems</span> that fly, drift, and fire true.</h1>
+    <p class="hero-sub">Cyber Security engineer by training, game developer by obsession. I build physics-driven Unity projects and the 3D assets that go into them — from aerodynamics to weapon models — in Blender and code, on Linux.</p>
+
+    <div class="hero-meta">
+      <div class="cell">
+        <div class="label">Based in</div>
+        <div class="val">Salem, Tamil Nadu, IN</div>
+      </div>
+      <div class="cell">
+        <div class="label">Tools</div>
+        <div class="val">Unity · Blender · C#</div>
+      </div>
+      <div class="cell">
+        <div class="label">Environment</div>
+        <div class="val">Nobara Linux (KDE)</div>
+      </div>
+      <div class="cell">
+        <div class="label">Status</div>
+        <div class="val">Shipping 3 projects in parallel</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="sec-head">
+      <span class="sec-num mono">01</span>
+      <span class="sec-title">About</span>
+      <span class="sec-line"></span>
+    </div>
+    <div class="about-grid">
+      <div>
+        <p>I'm a final-year <strong>Cyber Security Engineering</strong> student who spends more time in Blender and the Unity Editor than anywhere else. My work is built around a simple rule: if it's going in a game, it should behave like the real thing first.</p>
+        <p>That means <strong>Pacejka tire curves</strong> for a drifting game, <strong>ISA atmosphere modeling and G-force limiting</strong> for an F-15 flight sim, and clean four-material weapon setups for the FPS project I'm building now. Every asset gets tested inside a real project before it's called finished.</p>
+        <p>I run everything on <strong>Nobara Linux</strong> with an RTX 3050, which means I've also spent a fair share of nights debugging driver quirks instead of shaders — a different kind of systems thinking that ends up making the game code better too.</p>
+      </div>
+      <div class="stack-panel">
+        <div class="ph">Current Focus</div>
+        <div class="stack-row"><span class="k">Shooter game</span><span class="v">IN PROGRESS</span></div>
+        <div class="stack-row"><span class="k">Afterburner Protocol</span><span class="v">F-15 SIM</span></div>
+        <div class="stack-row"><span class="k">Drift project</span><span class="v">MAP SYSTEM</span></div>
+        <div class="stack-row"><span class="k">Winner Gym</span><span class="v">REACT + SUPABASE</span></div>
+        <div class="stack-row"><span class="k">Asset Store</span><span class="v">PUBLISHER SETUP</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="builds">
+    <div class="sec-head">
+      <span class="sec-num mono">02</span>
+      <span class="sec-title">Selected Builds</span>
+      <span class="sec-line"></span>
+    </div>
+
+    <div class="build">
+      <div class="build-media">
+        <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+        <img src="f15.png" alt="F-15 fighter jet 3D model rendered in Blender">
+      </div>
+      <div class="build-body">
+        <div class="build-index">BUILD // 001</div>
+        <div class="build-title">Afterburner Protocol</div>
+        <p class="build-desc">A War Thunder-style flight sim built around real aerodynamics rather than arcade shortcuts. The F-15 model runs on a custom physics stack I wrote from scratch across five C# systems.</p>
+        <div class="spec-list">
+          <div class="row"><span class="k">Materials</span><span class="v">Exterior / Interior / Glass / Night light — 4 total</span></div>
+          <div class="row"><span class="k">Physics</span><span class="v">ISA atmosphere model, G-force limiting</span></div>
+          <div class="row"><span class="k">Systems</span><span class="v">AeroState, Surfaces, Damage, Controls, Physics</span></div>
+          <div class="row"><span class="k">Cockpit</span><span class="v">Render Texture-driven screen displays</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="build">
+      <div class="build-media">
+        <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+        <img src="ak.png" alt="AK-47 weapon 3D model rendered in Blender">
+      </div>
+      <div class="build-body">
+        <div class="build-index">BUILD // 002</div>
+        <div class="build-title">Shooter — Weapon Line</div>
+        <p class="build-desc">Weapon modeling for an in-progress FPS project. The AK-47 carries forward the same material-consolidation discipline built for the F-15 and drift projects — fewer materials, cleaner draw calls, no wasted texture space.</p>
+        <div class="spec-list">
+          <div class="row"><span class="k">Modeling</span><span class="v">Blender, game-ready topology</span></div>
+          <div class="row"><span class="k">Materials</span><span class="v">Consolidated wood / metal / detail sets</span></div>
+          <div class="row"><span class="k">Target</span><span class="v">Unity URP, mobile-conscious optimization</span></div>
+          <div class="row"><span class="k">Status</span><span class="v">Active development</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="sec-head">
+      <span class="sec-num mono">03</span>
+      <span class="sec-title">Tools &amp; Environment</span>
+      <span class="sec-line"></span>
+    </div>
+    <div class="skill-grid">
+      <div class="skill-cell">
+        <div class="n">ENGINE</div>
+        <div class="t">Unity</div>
+        <div class="d">URP, mobile optimization, ScriptableObjects</div>
+      </div>
+      <div class="skill-cell">
+        <div class="n">3D</div>
+        <div class="t">Blender 5.1</div>
+        <div class="d">Modeling, texturing, OptiX rendering</div>
+      </div>
+      <div class="skill-cell">
+        <div class="n">CODE</div>
+        <div class="t">C# / Python</div>
+        <div class="d">Physics systems, tooling, automation</div>
+      </div>
+      <div class="skill-cell">
+        <div class="n">EDITOR</div>
+        <div class="t">VSCodium</div>
+        <div class="d">Primary development environment</div>
+      </div>
+      <div class="skill-cell">
+        <div class="n">OS</div>
+        <div class="t">Nobara Linux</div>
+        <div class="d">KDE, ASUS TUF F15, RTX 3050</div>
+      </div>
+      <div class="skill-cell">
+        <div class="n">WEB</div>
+        <div class="t">React / Vite</div>
+        <div class="d">Supabase-backed full-stack apps</div>
+      </div>
+      <div class="skill-cell">
+        <div class="n">SECURITY</div>
+        <div class="t">Cyber Security Eng.</div>
+        <div class="d">Encryption, secure comms, network systems</div>
+      </div>
+      <div class="skill-cell">
+        <div class="n">PLATFORMS</div>
+        <div class="t">Play Store / Asset Store</div>
+        <div class="d">Mobile publishing, asset publishing</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="sec-head">
+      <span class="sec-num mono">04</span>
+      <span class="sec-title">Contact</span>
+      <span class="sec-line"></span>
+    </div>
+    <div class="contact-panel">
+      <div>
+        <h3>Building something that needs real physics or real assets?</h3>
+        <p>Open to conversations about game dev, 3D assets, or collaboration. Based in Salem, Tamil Nadu — working with developers anywhere.</p>
+      </div>
+      <div class="contact-links">
+        <a href="mailto:youremail@example.com">Email <span class="arrow">→</span></a>
+        <a href="#">Unity Asset Store <span class="arrow">→</span></a>
+        <a href="#">itch.io <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>SALEM, TAMIL NADU — BUILT WITH UNITY, BLENDER, AND TOO MANY LATE NIGHTS</footer>
+
+</body>
+</html>

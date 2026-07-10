@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aloysius Rosario — Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Caveat:wght@500;700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #1a1611;
+    --bg-warm: #231d16;
+    --paper: #f2e8d3;
+    --paper-shade: #e6d9bb;
+    --amber: #e3a555;
+    --amber-soft: #edb974;
+    --rust: #bd6238;
+    --text: #ede2cd;
+    --text-dim: #b0a087;
+    --text-faint: #6b6050;
+    --ink: #2c2318;
+    --ink-dim: #6d5f49;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  ::selection{ background: var(--amber); color: var(--ink); }
+
+  .serif{ font-family: 'Fraunces', serif; }
+  .hand{ font-family: 'Caveat', cursive; }
+
+  /* grain texture overlay */
+  .grain{
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+  }
+
+  /* warm lamp glow */
+  .lamp-glow{
+    position: fixed;
+    top: -30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1400px;
+    height: 1000px;
+    background: radial-gradient(ellipse 45% 40% at 50% 30%, rgba(227,165,85,0.10), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap{
+    position: relative;
+    z-index: 2;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  header.nav{
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(26,22,17,0.82);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(237,226,205,0.08);
+  }
+  header.nav .wrap{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    height: 66px;
+  }
+  .brand{
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 19px;
+    color: var(--amber-soft);
+  }
+  nav.links{ display:flex; gap: 28px; }
+  nav.links a{
+    font-size: 13px;
+    color: var(--text-dim);
+    transition: color 0.2s;
+  }
+  nav.links a:hover{ color: var(--amber-soft); }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding: 110px 0 90px;
+    text-align: center;
+    position: relative;
+  }
+  .hero .hand-tag{
+    font-family: 'Caveat', cursive;
+    font-size: 26px;
+    color: var(--amber-soft);
+    margin-bottom: 4px;
+    transform: rotate(-2deg);
+    display: inline-block;
+  }
+  .hero h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(38px, 6vw, 64px);
+    letter-spacing: -0.01em;
+    line-height: 1.12;
+    max-width: 720px;
+    margin: 8px auto 0;
+  }
+  .hero h1 em{
+    font-style: italic;
+    color: var(--amber-soft);
+  }
+  .hero p{
+    max-width: 520px;
+    margin: 26px auto 0;
+    font-size: 16.5px;
+    color: var(--text-dim);
+  }
+  .hero-underline{
+    width: 70px;
+    height: 2px;
+    background: var(--rust);
+    margin: 34px auto 0;
+    opacity: 0.6;
+    border-radius: 2px;
+  }
+
+  section{ padding: 80px 0; }
+
+  .sec-head{ text-align:center; margin-bottom: 56px; }
+  .sec-head .hand-tag{
+    font-family: 'Caveat', cursive;
+    font-size: 24px;
+    color: var(--amber-soft);
+    display:inline-block;
+    transform: rotate(-2deg);
+    margin-bottom: 4px;
+  }
+  .sec-head h2{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(26px, 4vw, 36px);
+  }
+
+  /* ---------- about (notebook page) ---------- */
+  .note{
+    background: var(--paper);
+    color: var(--ink);
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 40px 44px;
+    transform: rotate(-0.6deg);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.35), 0 2px 0 rgba(0,0,0,0.08);
+    position: relative;
+  }
+  .note::before{
+    content:'';
+    position: absolute;
+    top: -10px; left: 36px;
+    width: 60px; height: 22px;
+    background: rgba(227,165,85,0.35);
+    transform: rotate(-4deg);
+  }
+  .note p{ font-size: 16px; margin-bottom: 16px; color: var(--ink); }
+  .note p:last-child{ margin-bottom: 0; }
+  .note strong{ color: var(--rust); font-weight: 600; }
+  .note .sign{
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: var(--ink-dim);
+    margin-top: 18px;
+    text-align: right;
+  }
+
+  /* ---------- builds (polaroids) ---------- */
+  .builds{
+    display: flex;
+    flex-direction: column;
+    gap: 100px;
+  }
+  .build{
+    display:flex;
+    align-items: center;
+    gap: 56px;
+  }
+  .build:nth-child(even){ flex-direction: row-reverse; }
+
+  .polaroid{
+    background: var(--paper);
+    padding: 16px 16px 60px;
+    flex: 0 0 auto;
+    width: 380px;
+    box-shadow: 0 22px 45px rgba(0,0,0,0.4);
+    position: relative;
+  }
+  .build:nth-child(1) .polaroid{ transform: rotate(-2.5deg); }
+  .build:nth-child(2) .polaroid{ transform: rotate(2deg); }
+  .build:nth-child(3) .polaroid{ transform: rotate(-1.5deg); }
+
+  .polaroid .tape{
+    position: absolute;
+    top: -12px;
+    width: 70px;
+    height: 26px;
+    background: rgba(237,226,205,0.55);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+  .polaroid .tape.l{ left: -18px; transform: rotate(-38deg); }
+  .polaroid .tape.r{ right: -18px; transform: rotate(38deg); }
+
+  .polaroid img{
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #0c0c0c;
+    filter: sepia(0.12) saturate(1.05) contrast(1.03);
+  }
+  .polaroid .cap{
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: var(--ink);
+    text-align: center;
+    margin-top: 14px;
+  }
+
+  .build-info{ flex: 1; min-width: 0; }
+  .build-num{
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: var(--rust);
+    margin-bottom: 6px;
+    transform: rotate(-2deg);
+    display: inline-block;
+  }
+  .build-title{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 27px;
+    margin-bottom: 14px;
+  }
+  .build-desc{
+    color: var(--text-dim);
+    font-size: 15px;
+    margin-bottom: 20px;
+    max-width: 420px;
+  }
+  .build-tags{
+    display:flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .build-tags span{
+    font-size: 12px;
+    color: var(--text-dim);
+    padding: 6px 13px;
+    border: 1px solid rgba(237,226,205,0.15);
+    border-radius: 999px;
+  }
+
+  /* ---------- capabilities (checklist) ---------- */
+  .checklist{
+    max-width: 560px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .check-item{
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .check-mark{
+    font-family: 'Caveat', cursive;
+    font-size: 26px;
+    color: var(--amber-soft);
+    line-height: 1;
+    margin-top: 2px;
+    transform: rotate(-6deg);
+    flex-shrink: 0;
+  }
+  .check-item .t{
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+  .check-item .d{
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+
+  /* ---------- contact (postcard) ---------- */
+  .postcard{
+    max-width: 560px;
+    margin: 0 auto;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 46px 44px;
+    box-shadow: 0 20px 44px rgba(0,0,0,0.4);
+    transform: rotate(0.8deg);
+    text-align: center;
+    position: relative;
+  }
+  .postcard .stamp{
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    width: 54px;
+    height: 64px;
+    border: 2px dashed rgba(44,35,24,0.3);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family: 'Caveat', cursive;
+    font-size: 13px;
+    color: var(--ink-dim);
+    transform: rotate(6deg);
+  }
+  .postcard h3{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 28px;
+    margin-bottom: 14px;
+  }
+  .postcard p{
+    font-size: 15px;
+    color: var(--ink-dim);
+    margin-bottom: 30px;
+  }
+  .postcard-links{
+    display:flex;
+    justify-content:center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .postcard-links a{
+    font-family: 'Work Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 12px 22px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .postcard-links a:hover{ background: var(--rust); }
+  .postcard-links a.ghost{
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid rgba(44,35,24,0.3);
+  }
+  .postcard-links a.ghost:hover{ background: rgba(44,35,24,0.06); }
+
+  footer{
+    padding: 40px 0 50px;
+    text-align:center;
+    font-family: 'Caveat', cursive;
+    font-size: 18px;
+    color: var(--text-faint);
+  }
+
+  @media (max-width: 780px){
+    nav.links{ display:none; }
+    .build, .build:nth-child(even){
+      flex-direction: column;
+      gap: 30px;
+      text-align: center;
+    }
+    .polaroid{ width: 300px; margin: 0 auto; }
+    .build-desc{ margin: 0 auto 20px; }
+    .build-tags{ justify-content: center; }
+    .note{ padding: 30px 26px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="lamp-glow"></div>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="brand">Aloysius Rosario</div>
+    <nav class="links">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <span class="hand-tag">hey, I'm Aloysius —</span>
+    <h1>I build the <em>things</em> that fly, drift, and fire in my games.</h1>
+    <p>Game developer and 3D artist. Everything here started as a late-night Blender file before it ever became part of a playable project.</p>
+    <div class="hero-underline"></div>
+  </section>
+
+  <section id="about">
+    <div class="sec-head">
+      <span class="hand-tag">a little about me</span>
+      <h2>From the workbench</h2>
+    </div>
+    <div class="note">
+      <p>I've always liked things that <strong>move the way they're supposed to</strong> — a car that actually slides like it has weight, a jet that actually fights the air, a rifle that actually looks like it's been carried.</p>
+      <p>So that's what I build. Every model on this page came out of an actual game I was making, not a store shelf — I test it, break it, fix it, and only then call it done.</p>
+      <div class="sign">— Aloysius</div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="sec-head">
+      <span class="hand-tag">a few builds</span>
+      <h2>From the shelf</h2>
+    </div>
+    <div class="builds">
+
+      <div class="build">
+        <div class="polaroid">
+          <div class="tape l"></div><div class="tape r"></div>
+          <img src="Car.png" alt="Classic supercar 3D model">
+          <div class="cap">the drift car</div>
+        </div>
+        <div class="build-info">
+          <span class="build-num">01</span>
+          <div class="build-title">Drift Project Vehicle</div>
+          <p class="build-desc">An 80s-inspired supercar built for a drifting game, tuned around real weight transfer and slide control instead of arcade shortcuts.</p>
+          <div class="build-tags">
+            <span>Blender</span>
+            <span>Pacejka tire physics</span>
+            <span>Unity-ready</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="build">
+        <div class="polaroid">
+          <div class="tape l"></div><div class="tape r"></div>
+          <img src="ak.png" alt="Rifle 3D model">
+          <div class="cap">the rifle</div>
+        </div>
+        <div class="build-info">
+          <span class="build-num">02</span>
+          <div class="build-title">FPS Weapon Model</div>
+          <p class="build-desc">Built for an FPS project I'm still working on. Consolidated materials keep it light to render without losing the detail up close.</p>
+          <div class="build-tags">
+            <span>Blender</span>
+            <span>Consolidated materials</span>
+            <span>URP-ready</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="build">
+        <div class="polaroid">
+          <div class="tape l"></div><div class="tape r"></div>
+          <img src="f15.png" alt="Fighter jet 3D model">
+          <div class="cap">the jet</div>
+        </div>
+        <div class="build-info">
+          <span class="build-num">03</span>
+          <div class="build-title">Flight Simulator Jet</div>
+          <p class="build-desc">Flies on a custom aerodynamics stack I wrote myself — atmosphere modeling, G-force limiting, and a cockpit full of working displays.</p>
+          <div class="build-tags">
+            <span>Blender</span>
+            <span>Custom aero physics</span>
+            <span>Live cockpit displays</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="sec-head">
+      <span class="hand-tag">what I bring to the table</span>
+      <h2>What I do</h2>
+    </div>
+    <div class="checklist">
+      <div class="check-item">
+        <span class="check-mark">✓</span>
+        <div>
+          <div class="t">3D Modeling</div>
+          <div class="d">Game-ready meshes, clean topology, sensible poly counts</div>
+        </div>
+      </div>
+      <div class="check-item">
+        <span class="check-mark">✓</span>
+        <div>
+          <div class="t">Texturing</div>
+          <div class="d">PBR materials, consolidated setups, mobile-conscious sizing</div>
+        </div>
+      </div>
+      <div class="check-item">
+        <span class="check-mark">✓</span>
+        <div>
+          <div class="t">Game Physics</div>
+          <div class="d">Vehicle handling, flight aerodynamics, weapon systems</div>
+        </div>
+      </div>
+      <div class="check-item">
+        <span class="check-mark">✓</span>
+        <div>
+          <div class="t">Unity Integration</div>
+          <div class="d">Prefabs, demo scenes, packages ready to drop in</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="sec-head">
+      <span class="hand-tag">say hello</span>
+      <h2>Let's build something</h2>
+    </div>
+    <div class="postcard">
+      <div class="stamp">wish<br>you<br>here</div>
+      <h3>Get in touch</h3>
+      <p>Open to collaboration, commission work, and good conversations about games and 3D art.</p>
+      <div class="postcard-links">
+        <a href="mailto:youremail@example.com">Email me</a>
+        <a href="#" class="ghost">Asset Store</a>
+        <a href="#" class="ghost">itch.io</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>made late at night, with Unity + Blender</footer>
+
+</body>
+</html>
